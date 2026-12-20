@@ -153,18 +153,21 @@ const server = http.createServer(async (req, res) => {
             return res.end(JSON.stringify(transfer));
         }
 
-        // 4. FILE COMPLAINT TICKET
+       // 4. FILE COMPLAINT TICKET
         if (pathname === '/api/tickets/complaint' && req.method === 'POST') {
             const payload = await getBody(req);
-            if (!payload.user_id || !payload.issue_type || !payload.description) {
+            if ((!payload.user_id && !payload.account_id) || !payload.issue_type || !payload.description) {
                 res.statusCode = 400;
-                return res.end(JSON.stringify({ error: 'user_id, issue_type, and description are required.' }));
+                return res.end(JSON.stringify({
+                    error: 'account_id (or user_id), issue_type, and description are required.'
+                }));
             }
 
             const ticketId = `TCK-${Math.floor(100000 + Math.random() * 900000)}`;
             const newTicket = {
                 ticket_id: ticketId,
-                user_id: payload.user_id,
+                user_id: payload.user_id || null,
+                account_id: payload.account_id ? String(payload.account_id).trim() : null,
                 reference_number: payload.reference_number || null,
                 issue_type: payload.issue_type,
                 description: payload.description,
@@ -189,10 +192,11 @@ const server = http.createServer(async (req, res) => {
         if (pathname === '/api/tickets' && req.method === 'GET') {
             const ticketId = params.get('ticket_id');
             const userId = params.get('user_id');
+            const accountId = params.get('account_id');
 
-            if (!ticketId && !userId) {
+            if (!ticketId && !userId && !accountId) {
                 res.statusCode = 400;
-                return res.end(JSON.stringify({ error: 'Provide ticket_id or user_id.' }));
+                return res.end(JSON.stringify({ error: 'Provide ticket_id, account_id, or user_id.' }));
             }
 
             if (ticketId) {
@@ -206,15 +210,12 @@ const server = http.createServer(async (req, res) => {
                 return res.end(JSON.stringify(ticket));
             }
 
-            const userTickets = db.tickets.filter(
-                t => t.user_id.toLowerCase() === userId.toLowerCase().trim()
-            );
-            return res.end(JSON.stringify(userTickets));
-        }
+            const filteredTickets = accountId
+                ? db.tickets.filter(t => String(t.account_id || '').trim() === accountId.trim())
+                : db.tickets.filter(t => String(t.user_id || '').toLowerCase() === userId.toLowerCase().trim());
 
-        res.statusCode = 404;
-        return res.end(JSON.stringify({ error: 'Route not found.' }));
-    } catch (err) {
+            return res.end(JSON.stringify(filteredTickets));
+        } catch (err) {
         res.statusCode = 500;
         return res.end(JSON.stringify({ error: err.message }));
     }
