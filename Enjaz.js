@@ -156,18 +156,17 @@ const server = http.createServer(async (req, res) => {
        // 4. FILE COMPLAINT TICKET
         if (pathname === '/api/tickets/complaint' && req.method === 'POST') {
             const payload = await getBody(req);
-            if ((!payload.user_id && !payload.account_id) || !payload.issue_type || !payload.description) {
+            if (!payload.account_id || !payload.issue_type || !payload.description) {
                 res.statusCode = 400;
                 return res.end(JSON.stringify({
-                    error: 'account_id (or user_id), issue_type, and description are required.'
+                    error: 'account_id, issue_type, and description are required.'
                 }));
             }
 
             const ticketId = `TCK-${Math.floor(100000 + Math.random() * 900000)}`;
             const newTicket = {
                 ticket_id: ticketId,
-                user_id: payload.user_id || null,
-                account_id: payload.account_id ? String(payload.account_id).trim() : null,
+                account_id: String(payload.account_id).trim(),
                 reference_number: payload.reference_number || null,
                 issue_type: payload.issue_type,
                 description: payload.description,
@@ -187,7 +186,6 @@ const server = http.createServer(async (req, res) => {
                 message: 'Complaint ticket created successfully.'
             }));
         }
-
         // 5. GET COMPLAINT TICKET
         if (pathname === '/api/tickets' && req.method === 'GET') {
             const ticketId = params.get('ticket_id');
