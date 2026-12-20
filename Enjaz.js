@@ -186,15 +186,15 @@ const server = http.createServer(async (req, res) => {
                 message: 'Complaint ticket created successfully.'
             }));
         }
+        
         // 5. GET COMPLAINT TICKET
         if (pathname === '/api/tickets' && req.method === 'GET') {
             const ticketId = params.get('ticket_id');
-            const userId = params.get('user_id');
             const accountId = params.get('account_id');
 
-            if (!ticketId && !userId && !accountId) {
+            if (!ticketId && !accountId) {
                 res.statusCode = 400;
-                return res.end(JSON.stringify({ error: 'Provide ticket_id, account_id, or user_id.' }));
+                return res.end(JSON.stringify({ error: 'Provide ticket_id or account_id.' }));
             }
 
             if (ticketId) {
@@ -208,9 +208,9 @@ const server = http.createServer(async (req, res) => {
                 return res.end(JSON.stringify(ticket));
             }
 
-            const filteredTickets = accountId
-                ? db.tickets.filter(t => String(t.account_id || '').trim() === accountId.trim())
-                : db.tickets.filter(t => String(t.user_id || '').toLowerCase() === userId.toLowerCase().trim());
+            const filteredTickets = db.tickets.filter(
+                t => String(t.account_id || '').trim() === accountId.trim()
+            );
 
             return res.end(JSON.stringify(filteredTickets));
         }
