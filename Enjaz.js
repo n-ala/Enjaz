@@ -213,7 +213,8 @@ const server = http.createServer(async (req, res) => {
                 : db.tickets.filter(t => String(t.user_id || '').toLowerCase() === userId.toLowerCase().trim());
 
             return res.end(JSON.stringify(filteredTickets));
-        } catch (err) {
+        }
+    }catch (err) {
         res.statusCode = 500;
         return res.end(JSON.stringify({ error: err.message }));
     }
