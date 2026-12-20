@@ -4,13 +4,13 @@ const path = require('path');
 
 const db = {
     users: [
-        { user_id: 'USR-1001', name: 'Fahad Al-Otaibi', phone: '0501234567' },
-        { user_id: 'USR-1002', name: 'Sarah Mansour', phone: '0559876543' }
+        { user_id: 'USR-1001', account_id: '10002001', name: 'Fahad Al-Otaibi', phone: '0501234567' },
+        { user_id: 'USR-1002', account_id: '10002002', name: 'Sarah Mansour', phone: '0559876543' }
     ],
     transfers: [
         {
             reference_number: 'TX-482910',
-            user_id: 'USR-1001',
+            account_id: '10002001',
             recipient_name: 'Ahmed Hassan',
             amount: 1500,
             currency: 'SAR',
@@ -19,7 +19,7 @@ const db = {
         },
         {
             reference_number: 'TX-482955',
-            user_id: 'USR-1001',
+            account_id: '10002001',
             recipient_name: 'Khalid Al-Harbi',
             amount: 800,
             currency: 'SAR',
@@ -28,7 +28,7 @@ const db = {
         },
         {
             reference_number: 'TX-483002',
-            user_id: 'USR-1002',
+            account_id: '10002002',
             recipient_name: 'Noura Mansour',
             amount: 2200,
             currency: 'SAR',
@@ -100,15 +100,18 @@ const server = http.createServer(async (req, res) => {
         if (pathname === '/api/users' && req.method === 'GET') {
             const phone = params.get('phone');
             const userId = params.get('user_id');
+            const accountId = params.get('account_id');
 
-            if (!phone && !userId) {
+            if (!phone && !userId && !accountId) {
                 res.statusCode = 400;
-                return res.end(JSON.stringify({ error: 'Provide phone or user_id.' }));
+                return res.end(JSON.stringify({ error: 'Provide phone, user_id, or account_id.' }));
             }
 
-            const user = userId
-                ? db.users.find(u => u.user_id.toLowerCase() === userId.toLowerCase().trim())
-                : db.users.find(u => normalizePhone(u.phone) === normalizePhone(phone));
+            const user = accountId
+                ? db.users.find(u => String(u.account_id).trim() === accountId.trim())
+                : userId
+                    ? db.users.find(u => u.user_id.toLowerCase() === userId.toLowerCase().trim())
+                    : db.users.find(u => normalizePhone(u.phone) === normalizePhone(phone));
 
             if (!user) {
                 res.statusCode = 404;
@@ -119,14 +122,14 @@ const server = http.createServer(async (req, res) => {
 
         // 2. LIST USER TRANSFERS
         if (pathname === '/api/transfers' && req.method === 'GET') {
-            const userId = params.get('user_id');
-            if (!userId) {
+            const accountId = params.get('account_id');
+            if (!accountId) {
                 res.statusCode = 400;
-                return res.end(JSON.stringify({ error: 'Provide user_id.' }));
+                return res.end(JSON.stringify({ error: 'Provide account_id.' }));
             }
 
             const list = db.transfers.filter(
-                t => t.user_id.toLowerCase() === userId.toLowerCase().trim()
+                t => String(t.account_id).trim() === accountId.trim()
             );
             return res.end(JSON.stringify(list));
         }
