@@ -5,7 +5,8 @@ const path = require('path');
 const db = {
     users: [
         { user_id: 'USR-1001', account_id: '10002001', name: 'Samer Azar', phone: '0563508740' },
-        { user_id: 'USR-1002', account_id: '10002002', name: 'Sarah Mansour', phone: '0573766726' }
+        { user_id: 'USR-1002', account_id: '10002002', name: 'Sarah Mansour', phone: '0573766726' },
+        { user_id: 'USR-1003', account_id: '10002003', name: 'Ahmad Hamdan', phone: '0573766726' }
     ],
     transfers: [
         {
@@ -35,7 +36,27 @@ const db = {
             status: 'On Hold',
             reason: 'Recipient ID verification required',
             estimated_delivery: '2026-12-21T18:00:00.000Z'
-        }
+        },
+        {
+    reference_number: 'TX-483017',
+    account_id: '10002003',
+    recipient_name: 'Fahad Al-Otaibi',
+    amount: 950,
+    currency: 'SAR',
+    status: 'In Transit',
+    reason: null,
+    estimated_delivery: '2026-12-23T18:00:00.000Z'
+},
+        {
+    reference_number: 'TX-483095',
+    account_id: '10002003',
+    recipient_name: 'Reem Al-Dosari',
+    amount: 1800,
+    currency: 'SAR',
+    status: 'On Hold',
+    reason: 'Recipient name mismatch',
+    estimated_delivery: '2026-12-25T18:00:00.000Z'
+}
     ],
     tickets: []
 };
