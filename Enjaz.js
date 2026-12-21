@@ -5,7 +5,7 @@ const path = require('path');
 const db = {
     users: [
         { user_id: 'USR-1001', account_id: '10002001', name: 'Samer Azar', phone: '0563508740' },
-        { user_id: 'USR-1002', account_id: '10002002', name: 'Sarah Mansour', phone: '0573766726' },
+        { user_id: 'USR-1002', account_id: '10002002', name: 'Sarah Mansour', phone: '0573766725' },
         { user_id: 'USR-1003', account_id: '10002003', name: 'Ahmad Hamdan', phone: '0573766726' }
     ],
     transfers: [
